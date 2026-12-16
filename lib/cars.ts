@@ -42,10 +42,10 @@ export async function getCars(): Promise<Car[]> {
 
   if (error) {
     console.error("Supabase getCars error:", error.message);
-    return [];
+    throw new Error(`Failed to load cars: ${error.message}`);
   }
 
-  return (data as CarRow[]).map(mapCar);
+  return ((data || []) as CarRow[]).map(mapCar);
 }
 
 export async function getCarById(id: string): Promise<Car | undefined> {
@@ -56,10 +56,11 @@ export async function getCarById(id: string): Promise<Car | undefined> {
     .eq("id", id)
     .maybeSingle();
 
-  if (error || !data) {
-    if (error) console.error("Supabase getCarById error:", error.message);
-    return undefined;
+  if (error) {
+    console.error("Supabase getCarById error:", error.message);
+    throw new Error(`Failed to load car: ${error.message}`);
   }
+  if (!data) return undefined;
 
   return mapCar(data as CarRow);
 }
