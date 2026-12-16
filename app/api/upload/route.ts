@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { promises as fs } from "fs";
-import path from "path";
+import { getSupabaseAdmin, getSupabaseBucket } from "@/lib/supabase";
 
 function isAuthorized(req: NextRequest) {
   const pass = req.headers.get("x-admin-password");
@@ -19,19 +18,40 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "لم يتم اختيار أي صورة" }, { status: 400 });
   }
 
-  const uploadDir = path.join(process.cwd(), "public", "uploads");
-  await fs.mkdir(uploadDir, { recursive: true });
-
+  const supabase = getSupabaseAdmin();
+  const bucket = getSupabaseBucket();
   const urls: string[] = [];
+
   for (const file of files) {
     const bytes = Buffer.from(await file.arrayBuffer());
     const safeName = file.name.replace(/[^a-zA-Z0-9.\-_]/g, "");
-    const ext = path.extname(safeName) || ".jpg";
-    const base = path.basename(safeName, ext).slice(0, 40) || "car";
+    const ext = pathExt(safeName);
+    const base = safeName.slice(0, Math.max(0, safeName.length - ext.length)).slice(0, 40) || "car";
     const filename = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${base}${ext}`;
-    await fs.writeFile(path.join(uploadDir, filename), bytes);
-    urls.push(`/uploads/${filename}`);
+    const path = `cars/${filename}`;
+
+    const { error } = await supabase.storage
+      .from(bucket)
+      .upload(path, bytes, {
+        contentType: file.type || "image/jpeg",
+        upsert: false,
+      });
+
+    if (error) {
+      console.error("Supabase upload error:", error.message);
+      return NextResponse.json({ error: "تعذر رفع الصور" }, { status: 500 });
+    }
+
+    const { data: publicData } = supabase.storage.from(bucket).getPublicUrl(path);
+    urls.push(publicData.publicUrl);
   }
 
   return NextResponse.json({ urls });
+}
+
+function pathExt(name: string) {
+  const idx = name.lastIndexOf(".");
+  if (idx === -1) return ".jpg";
+  const ext = name.slice(idx).toLowerCase();
+  return /^\.[a-z0-9]{1,8}$/.test(ext) ? ext : ".jpg";
 }
