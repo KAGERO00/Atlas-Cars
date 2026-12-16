@@ -1,0 +1,117 @@
+import Image from "next/image";
+import { getCars } from "@/lib/cars";
+import { showroomName } from "@/lib/format";
+import Showroom from "@/components/Showroom";
+import SecretAdminTrigger from "@/components/SecretAdminTrigger";
+import { MessageCircle, MapPin, BadgeCheck, Sparkles } from "lucide-react";
+
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const cars = await getCars();
+  const name = showroomName();
+  const adminSlug = (process.env.ADMIN_SLUG || "showroom-console").trim();
+  const waNumber = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "212600000000").replace(/[^0-9]/g, "");
+  const waLink = `https://wa.me/${waNumber}?text=${encodeURIComponent("السلام عليكم، أود الاستفسار عن السيارات المتوفرة لديكم في أطلس كارز.")}`;
+
+  return (
+    <main className="min-h-screen pattern-morocco text-[#2A211C]">
+      <div className="mx-auto max-w-7xl px-4 pb-16 pt-5 sm:px-6 lg:px-8">
+        {/* Top bar */}
+        <header className="mb-6 flex items-center justify-between gap-4">
+          <SecretAdminTrigger
+            name="أطلس كارز"
+            tagline="Atlas Cars • مراكش"
+            adminPath={`/${adminSlug}`}
+          />
+
+          <a
+            href={waLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2.5 text-sm font-medium text-[#1F7A57] ring-1 ring-[#DCEADF] shadow-sm backdrop-blur transition hover:bg-white"
+            aria-label="تواصل عبر واتساب"
+            title="تواصل عبر واتساب"
+          >
+            <MessageCircle className="h-4 w-4" />
+            <span>واتساب</span>
+          </a>
+        </header>
+
+        {/* Hero banner */}
+        <section className="relative mb-8 overflow-hidden rounded-[28px] ring-1 ring-[#DCCEBE] shadow-[0_18px_50px_rgba(42,33,28,0.10)]">
+          <div className="absolute inset-0" aria-hidden="true">
+            <Image
+              src="/hero-marrakesh.png"
+              alt=""
+              fill
+              priority
+              sizes="(max-width: 1280px) 100vw, 1280px"
+              className="object-cover object-[center_45%]"
+            />
+          </div>
+          {/* Warm dark overlays for text legibility while preserving the image */}
+          <div className="absolute inset-0 bg-gradient-to-t from-[#1C1411]/72 via-[#2A1A14]/35 to-[#2A1A14]/10" aria-hidden="true" />
+          <div className="absolute inset-0 bg-gradient-to-l from-[#2A1A14]/20 via-[#3A2318]/45 to-[#4A2A18]/72" aria-hidden="true" />
+
+          <div className="relative px-5 py-10 sm:px-8 sm:py-14 lg:px-12 lg:py-16">
+            <div className="max-w-2xl">
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-[#FFF8F1]/14 px-3.5 py-2 text-xs font-medium text-[#FBEBDD] ring-1 ring-white/20 backdrop-blur-sm">
+                <MapPin className="h-3.5 w-3.5 text-[#F3C98A]" />
+                <span>مراكش، المغرب</span>
+                <span className="text-white/40">•</span>
+                <BadgeCheck className="h-3.5 w-3.5 text-[#F3C98A]" />
+                <span>جودة وفحص مضمون</span>
+              </div>
+
+              <p className="mb-3 inline-flex items-center gap-2 text-sm font-medium text-[#F2D3B4]">
+                <Sparkles className="h-4 w-4 text-[#F3C98A]" />
+                <span>اختيار موثوق، تجربة شراء أوضح</span>
+              </p>
+
+              <h1 className="max-w-3xl text-3xl font-extrabold leading-tight tracking-tight text-[#FFF9F4] sm:text-4xl lg:text-5xl">
+                أطلس كارز — سيارات مستعملة منتقاة بعناية في مراكش
+              </h1>
+
+              <p className="mt-5 max-w-xl text-sm leading-7 text-[#F6E7D8]/90 sm:text-base">
+                نعرض لك سيارات بحالة موثوقة وأسعار واضحة، مع متابعة شخصية وتواصل مباشر عبر واتساب لتختار سيارتك القادمة بثقة.
+              </p>
+
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <a
+                  href="#cars"
+                  className="inline-flex items-center justify-center rounded-full bg-[#B45309] px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-[#B45309]/20 transition hover:bg-[#9A3412]"
+                >
+                  تصفح السيارات
+                </a>
+                <a
+                  href={waLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full bg-white/10 px-5 py-3 text-sm font-medium text-white ring-1 ring-white/25 backdrop-blur-sm transition hover:bg-white/16"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  <span>تواصل معنا</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div id="cars" className="scroll-mt-6">
+          <Showroom initialCars={cars} />
+        </div>
+      </div>
+
+      <footer className="border-t border-[#E8DDD0] bg-[#FBF7F2]/80">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-6 text-sm text-[#746A62] sm:flex-row sm:px-6 lg:px-8">
+          <p>© {new Date().getFullYear()} {name}. جميع الحقوق محفوظة.</p>
+          <a href={waLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-[#9A3412] hover:underline">
+            <MessageCircle className="h-4 w-4" />
+            تواصل معنا عبر واتساب
+          </a>
+        </div>
+      </footer>
+    </main>
+  );
+}

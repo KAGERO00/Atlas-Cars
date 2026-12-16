@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #FAF6F1;
+  --bg-warm: #F6F0E8;
+  --surface: #FFFFFF;
+  --ink: #2A211C;
+  --ink-deep: #1F1814;
+  --muted: #6E655D;
+  --line: #E8DDD0;
+  --accent: #9A3412;
+  --accent-2: #B45309;
+  --accent-soft: #FBEFE8;
+  --sand: #D6A25A;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-cairo), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Subtle Moroccan-inspired geometric pattern */
+.pattern-morocco {
+  background-color: #FAF6F1;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(154, 52, 18, 0.035) 1px, transparent 0),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88' viewBox='0 0 88 88'%3E%3Cg fill='none' stroke='%239A3412' stroke-opacity='0.055' stroke-width='1'%3E%3Cpath d='M44 6 L58 20 L58 36 L44 50 L30 36 L30 20 Z'/%3E%3Cpath d='M44 18 L52 26 L52 34 L44 42 L36 34 L36 26 Z'/%3E%3Cpath d='M0 44 L14 30 L30 30 L44 44 L30 58 L14 58 Z'/%3E%3Cpath d='M44 44 L58 30 L74 30 L88 44 L74 58 L58 58 Z'/%3E%3Cpath d='M22 44 L30 36 L38 44 L30 52 Z'/%3E%3Cpath d='M50 44 L58 36 L66 44 L58 52 Z'/%3E%3Cpath d='M44 62 L52 70 L52 78 L44 86 L36 78 L36 70 Z'/%3E%3Cpath d='M6 6h12v12H6z' transform='rotate(45 12 12)'/%3E%3Cpath d='M70 6h12v12H70z' transform='rotate(45 76 12)'/%3E%3Cpath d='M6 70h12v12H6z' transform='rotate(45 12 76)'/%3E%3Cpath d='M70 70h12v12H70z' transform='rotate(45 76 76)'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 24px 24px, 88px 88px;
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+input, select, textarea {
+  outline: none;
+}
+
+::selection {
+  background: #F3DFC9;
+}

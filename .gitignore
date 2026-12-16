@@ -1,0 +1,25 @@
+# dependencies
+node_modules
+
+# next.js
+.next
+out
+
+# env files (keep secrets out of git)
+.env
+.env*.local
+
+# logs
+*.log
+
+# os/editor
+.DS_Store
+Thumbs.db
+*.tsbuildinfo
+
+# local uploads (not persistent on Vercel)
+public/uploads/*
+!public/uploads/.gitkeep
+
+# windows shortcuts
+*.lnk

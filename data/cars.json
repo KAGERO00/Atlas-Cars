@@ -1,0 +1,70 @@
+[
+  {
+    "id": "car-4",
+    "title": "داسيا دوستر",
+    "year": 2022,
+    "price": 178000,
+    "fuel": "ديزل",
+    "transmission": "يدوي",
+    "mileage": 68500,
+    "location": "مراكش",
+    "note": "سيارة عملية ومناسبة لطرق مراكش وما حولها، استهلاك اقتصادي وصيانة ميسورة. حالة ميكانيكية جيدة مع دفتر صيانة.",
+    "status": "available",
+    "images": [
+      "https://images.unsplash.com/photo-1609521263047-f8f205293f24?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80"
+    ],
+    "createdAt": "2026-04-04T10:00:00.000Z"
+  },
+  {
+    "id": "car-3",
+    "title": "هيونداي توسان",
+    "year": 2021,
+    "price": 255000,
+    "fuel": "ديزل",
+    "transmission": "أوتوماتيك",
+    "mileage": 79200,
+    "location": "مراكش",
+    "note": "SUV مريحة للعائلة، داخلية نظيفة ومكيف قوي مناسب لأجواء مراكش. متوفرة للمعاينة والتجربة داخل المدينة.",
+    "status": "sold",
+    "images": [
+      "https://images.unsplash.com/photo-1542362567-b07e54358753?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80"
+    ],
+    "createdAt": "2026-04-03T10:00:00.000Z"
+  },
+  {
+    "id": "car-2",
+    "title": "فولكسفاغن غولف 8",
+    "year": 2020,
+    "price": 229000,
+    "fuel": "ديزل",
+    "transmission": "أوتوماتيك",
+    "mileage": 86400,
+    "location": "مراكش",
+    "note": "غولف 8 أنيقة واقتصادية في الاستهلاك، قيادة مريحة داخل المدينة وعلى الطريق. سيارة نظيفة وجاهزة للاستعمال.",
+    "status": "available",
+    "images": [
+      "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1619405399517-d7fce0f13302?auto=format&fit=crop&w=1200&q=80"
+    ],
+    "createdAt": "2026-04-02T10:00:00.000Z"
+  },
+  {
+    "id": "car-1",
+    "title": "بيجو 208",
+    "year": 2023,
+    "price": 199000,
+    "fuel": "بنزين",
+    "transmission": "يدوي",
+    "mileage": 34500,
+    "location": "مراكش",
+    "note": "سيارة مدينة ممتازة، خفيفة في الاستهلاك وسهلة الركن في أحياء مراكش. هيئة جيدة جداً وأول يد محلية.",
+    "status": "available",
+    "images": [
+      "https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1200&q=80"
+    ],
+    "createdAt": "2026-04-01T10:00:00.000Z"
+  }
+]
