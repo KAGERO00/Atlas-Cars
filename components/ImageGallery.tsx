@@ -3,8 +3,10 @@
 import Image from "next/image";
 import { useState } from "react";
 import { ChevronRight, ChevronLeft } from "lucide-react";
+import { getDictionary, type Locale } from "@/lib/i18n";
 
-export default function ImageGallery({ images, title }: { images: string[]; title: string }) {
+export default function ImageGallery({ images, title, locale }: { images: string[]; title: string; locale: Locale }) {
+  const t = getDictionary(locale).gallery;
   const safeImages = images.length > 0 ? images : ["https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1200&q=80"];
   const [index, setIndex] = useState(0);
 
@@ -16,7 +18,7 @@ export default function ImageGallery({ images, title }: { images: string[]; titl
       <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[#EFE8E0] ring-1 ring-[#E8DDD0] sm:aspect-[16/10]">
         <Image
           src={safeImages[index]}
-          alt={`${title} - صورة ${index + 1}`}
+          alt={`${title} - ${t.image} ${index + 1}`}
           fill
           priority
           sizes="(max-width: 1024px) 100vw, 60vw"
@@ -27,14 +29,14 @@ export default function ImageGallery({ images, title }: { images: string[]; titl
             <button
               onClick={prev}
               className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/92 p-2 text-[#2A211C] shadow-md ring-1 ring-[#E8DDD0] backdrop-blur transition hover:bg-white"
-              aria-label="الصورة السابقة"
+              aria-label={t.prev}
             >
               <ChevronRight className="h-5 w-5" />
             </button>
             <button
               onClick={next}
               className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/92 p-2 text-[#2A211C] shadow-md ring-1 ring-[#E8DDD0] backdrop-blur transition hover:bg-white"
-              aria-label="الصورة التالية"
+              aria-label={t.next}
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -43,7 +45,7 @@ export default function ImageGallery({ images, title }: { images: string[]; titl
                 <button
                   key={i}
                   onClick={() => setIndex(i)}
-                  aria-label={`الصورة ${i + 1}`}
+                  aria-label={`${t.image} ${i + 1}`}
                   className={`h-1.5 rounded-full transition-all ${i === index ? "w-5 bg-white" : "w-1.5 bg-white/60"}`}
                 />
               ))}
@@ -62,7 +64,7 @@ export default function ImageGallery({ images, title }: { images: string[]; titl
                 i === index ? "ring-[#9A3412]" : "ring-transparent opacity-70 hover:opacity-100"
               }`}
             >
-              <Image src={img} alt={`${title} مصغرة ${i + 1}`} fill sizes="120px" className="object-cover" />
+              <Image src={img} alt={`${title} ${t.thumbnail} ${i + 1}`} fill sizes="120px" className="object-cover" />
             </button>
           ))}
         </div>

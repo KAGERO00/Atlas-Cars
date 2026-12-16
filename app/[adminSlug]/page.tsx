@@ -1,5 +1,7 @@
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import AdminDashboard from "@/components/AdminDashboard";
+import { LOCALE_COOKIE, normalizeLocale } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
@@ -20,5 +22,6 @@ export default function AdminSlugPage({ params }: Props) {
     notFound();
   }
 
-  return <AdminDashboard />;
+  const locale = normalizeLocale(cookies().get(LOCALE_COOKIE)?.value);
+  return <AdminDashboard locale={locale} />;
 }

@@ -20,6 +20,8 @@ import {
   MapPin,
 } from "lucide-react";
 import { Car, FUEL_OPTIONS, TRANSMISSION_OPTIONS, FuelType, TransmissionType } from "@/lib/types";
+import { getDictionary, type Locale } from "@/lib/i18n";
+import LanguageSwitcher from "./LanguageSwitcher";
 
 type FormState = {
   title: string;
@@ -51,7 +53,8 @@ function formatNumber(n: number) {
   return new Intl.NumberFormat("fr-MA").format(n);
 }
 
-export default function AdminDashboard() {
+export default function AdminDashboard({ locale }: { locale: Locale }) {
+  const t = getDictionary(locale).admin;
   const [password, setPassword] = useState("");
   const [authed, setAuthed] = useState(false);
   const [authError, setAuthError] = useState("");
@@ -116,7 +119,7 @@ export default function AdminDashboard() {
       sessionStorage.setItem("admin_password", password);
       setAuthed(true);
     } else {
-      setAuthError("كلمة المرور غير صحيحة. حاول مرة أخرى.");
+      setAuthError(t.wrongPassword);
     }
   };
 
@@ -163,11 +166,11 @@ export default function AdminDashboard() {
         body: fd,
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "فشل رفع الصور");
+      if (!res.ok) throw new Error(data.error || t.noticeUploadErr);
       setForm((prev) => ({ ...prev, images: [...prev.images, ...(data.urls || [])] }));
-      showNotice("ok", "تم رفع الصور بنجاح.");
+      showNotice("ok", t.noticeUploadOk);
     } catch (err: any) {
-      showNotice("err", err.message || "حدث خطأ أثناء رفع الصور.");
+      showNotice("err", err.message || t.noticeUploadErr);
     } finally {
       setUploading(false);
     }
@@ -180,7 +183,7 @@ export default function AdminDashboard() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.title.trim()) {
-      showNotice("err", "يرجى إدخال اسم السيارة.");
+      showNotice("err", t.noticeTitleRequired);
       return;
     }
     setSaving(true);
@@ -208,14 +211,14 @@ export default function AdminDashboard() {
         body: JSON.stringify(payload),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "حدث خطأ");
+      if (!res.ok) throw new Error(data.error || t.noticeSaveErr);
       await fetchCars();
       setFormOpen(false);
       setEditingId(null);
       setForm(emptyForm);
-      showNotice("ok", editingId ? "تم تحديث السيارة بنجاح." : "تمت إضافة السيارة بنجاح.");
+      showNotice("ok", editingId ? t.noticeUpdated : t.noticeAdded);
     } catch (err: any) {
-      showNotice("err", err.message || "حدث خطأ أثناء الحفظ.");
+      showNotice("err", err.message || t.noticeSaveErr);
     } finally {
       setSaving(false);
     }
@@ -234,12 +237,12 @@ export default function AdminDashboard() {
     });
     if (!res.ok) {
       setCars((prev) => prev.map((c) => (c.id === car.id ? { ...c, status: car.status } : c)));
-      showNotice("err", "تعذر تحديث الحالة.");
+      showNotice("err", t.noticeStatusErr);
     }
   };
 
   const deleteCar = async (car: Car) => {
-    const ok = window.confirm(`هل تريد حذف "${car.title}"؟ لا يمكن التراجع عن هذا الإجراء.`);
+    const ok = window.confirm(t.confirmDelete(car.title));
     if (!ok) return;
     const res = await fetch(`/api/cars/${car.id}`, {
       method: "DELETE",
@@ -247,9 +250,9 @@ export default function AdminDashboard() {
     });
     if (res.ok) {
       setCars((prev) => prev.filter((c) => c.id !== car.id));
-      showNotice("ok", "تم حذف السيارة.");
+      showNotice("ok", t.noticeDeleted);
     } else {
-      showNotice("err", "تعذر حذف السيارة.");
+      showNotice("err", t.noticeDeleteErr);
     }
   };
 
@@ -265,7 +268,7 @@ export default function AdminDashboard() {
       <main className="min-h-screen bg-[#FAF6F1] flex items-center justify-center">
         <div className="flex items-center gap-3 text-[#6E655D]">
           <Loader2 className="h-5 w-5 animate-spin" />
-          <span>جاري التحميل...</span>
+          <span>{t.loading}</span>
         </div>
       </main>
     );
@@ -275,35 +278,38 @@ export default function AdminDashboard() {
     return (
       <main className="min-h-screen bg-[#FAF6F1] px-4 py-10">
         <div className="mx-auto max-w-md">
-          <Link href="/" className="mb-8 inline-flex items-center gap-2 text-sm text-[#6E655D] hover:text-[#2A211C]">
-            <ArrowRight className="h-4 w-4" />
-            <span>العودة للمعرض</span>
-          </Link>
+          <div className="mb-6 flex items-center justify-between gap-3">
+            <Link href="/" className="inline-flex items-center gap-2 text-sm text-[#6E655D] hover:text-[#2A211C]">
+              <ArrowRight className="h-4 w-4" />
+              <span>{t.backToShowroom}</span>
+            </Link>
+            <LanguageSwitcher locale={locale} />
+          </div>
 
-          <div className="rounded-3xl bg-white p-6 shadow-[0_8px_30px_rgba(43,37,33,0.06)] ring-1 ring-[#E8DDD0] sm:p-8">
-            <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#2A211C] text-white ring-1 ring-[#3A3330]">
+          <div className="rounded-3xl bg-white p-6 shadow-[0_8px_30px_rgba(42,33,28,0.06)] ring-1 ring-[#E8DDD0] sm:p-8">
+            <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#2A211C] text-white ring-1 ring-[#3B312B]">
               <CarFront className="h-7 w-7" />
             </div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-[#2A211C]">لوحة التحكم</h1>
-            <p className="mt-2 text-sm leading-7 text-[#6E655D]">أدخل كلمة المرور للوصول إلى إدارة السيارات.</p>
+            <h1 className="text-2xl font-extrabold tracking-tight text-[#2A211C]">{t.loginTitle}</h1>
+            <p className="mt-2 text-sm leading-7 text-[#6E655D]">{t.loginText}</p>
 
             <form onSubmit={handleLogin} className="mt-6 space-y-4">
               <div>
-                <label className="mb-2 block text-sm font-medium text-[#3F3833]">كلمة المرور</label>
+                <label className="mb-2 block text-sm font-medium text-[#3F3833]">{t.password}</label>
                 <div className="relative">
                   <input
                     type={showPass ? "text" : "password"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full rounded-2xl border border-[#E6DACE] bg-[#FBF7F2] px-4 py-3.5 text-sm text-[#2A211C] placeholder:text-[#B0A8A0] focus:border-[#B45309] focus:ring-2 focus:ring-[#B45309]/10"
-                    placeholder="أدخل كلمة المرور"
+                    className="w-full rounded-2xl border border-[#E3DAD1] bg-[#FBF7F2] px-4 py-3.5 text-sm text-[#2A211C] placeholder:text-[#B0A8A0] focus:border-[#9A3412] focus:ring-2 focus:ring-[#9A3412]/10"
+                    placeholder={t.passwordPlaceholder}
                     autoFocus
                   />
                   <button
                     type="button"
                     onClick={() => setShowPass((v) => !v)}
                     className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8A7F75] hover:text-[#2A211C]"
-                    aria-label={showPass ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
+                    aria-label={showPass ? t.hidePassword : t.showPassword}
                   >
                     {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
@@ -314,7 +320,7 @@ export default function AdminDashboard() {
                 type="submit"
                 className="w-full rounded-2xl bg-[#9A3412] px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-[#7C2D12]"
               >
-                دخول
+                {t.login}
               </button>
             </form>
           </div>
@@ -330,18 +336,21 @@ export default function AdminDashboard() {
           <div>
             <Link href="/" className="mb-3 inline-flex items-center gap-2 text-sm text-[#6E655D] hover:text-[#2A211C]">
               <ArrowRight className="h-4 w-4" />
-              <span>العودة للمعرض</span>
+              <span>{t.backToShowroom}</span>
             </Link>
-            <h1 className="text-2xl font-extrabold tracking-tight text-[#2A211C] sm:text-3xl">لوحة التحكم</h1>
-            <p className="mt-1 text-sm text-[#6E655D]">إدارة سيارات أطلس كارز وتحديث حالتها بسهولة.</p>
+            <h1 className="text-2xl font-extrabold tracking-tight text-[#2A211C] sm:text-3xl">{t.title}</h1>
+            <p className="mt-1 text-sm text-[#6E655D]">{t.subtitle}</p>
           </div>
-          <button
-            onClick={logout}
-            className="inline-flex items-center gap-2 self-start rounded-full border border-[#E6DACE] bg-white px-4 py-2.5 text-sm text-[#6E655D] transition hover:text-[#2A211C] sm:self-auto"
-          >
-            <LogOut className="h-4 w-4" />
-            <span>تسجيل الخروج</span>
-          </button>
+          <div className="flex items-center gap-3 self-start sm:self-auto">
+            <LanguageSwitcher locale={locale} />
+            <button
+              onClick={logout}
+              className="inline-flex items-center gap-2 self-start rounded-full border border-[#E3DAD1] bg-white px-4 py-2.5 text-sm text-[#6E655D] transition hover:text-[#2A211C] sm:self-auto"
+            >
+              <LogOut className="h-4 w-4" />
+              <span>{t.logout}</span>
+            </button>
+          </div>
         </header>
 
         {notice && (
@@ -356,44 +365,44 @@ export default function AdminDashboard() {
 
         <div className="mb-6 grid grid-cols-3 gap-3">
           <div className="rounded-2xl bg-white p-4 ring-1 ring-[#E8DDD0]">
-            <p className="text-xs text-[#8A7F75]">إجمالي السيارات</p>
+            <p className="text-xs text-[#8A7F75]">{t.total}</p>
             <p className="mt-2 text-2xl font-extrabold text-[#2A211C]">{stats.total}</p>
           </div>
           <div className="rounded-2xl bg-white p-4 ring-1 ring-[#E8DDD0]">
-            <p className="text-xs text-[#8A7F75]">متاحة</p>
+            <p className="text-xs text-[#8A7F75]">{t.available}</p>
             <p className="mt-2 text-2xl font-extrabold text-[#1F7A57]">{stats.available}</p>
           </div>
           <div className="rounded-2xl bg-white p-4 ring-1 ring-[#E8DDD0]">
-            <p className="text-xs text-[#8A7F75]">تم البيع</p>
+            <p className="text-xs text-[#8A7F75]">{t.sold}</p>
             <p className="mt-2 text-2xl font-extrabold text-[#7A7068]">{stats.sold}</p>
           </div>
         </div>
 
         <div className="mb-6 flex flex-col gap-3 rounded-2xl bg-[#2A211C] p-4 text-white sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div>
-            <p className="text-base font-semibold">إدارة المخزون</p>
-            <p className="mt-1 text-sm text-white/75">أضف سيارات جديدة أو حدّث السيارات الموجودة.</p>
+            <p className="text-base font-semibold">{t.inventory}</p>
+            <p className="mt-1 text-sm text-white/75">{t.inventoryHint}</p>
           </div>
           <button
             onClick={openCreate}
             className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#D97706] px-5 py-3 text-sm font-semibold text-[#2A211C] transition hover:bg-[#E3A008]"
           >
             <Plus className="h-4 w-4" />
-            <span>إضافة سيارة جديدة</span>
+            <span>{t.addNew}</span>
           </button>
         </div>
 
         {formOpen && (
-          <div className="mb-8 rounded-3xl bg-white p-5 shadow-[0_8px_30px_rgba(43,37,33,0.06)] ring-1 ring-[#E8DDD0] sm:p-6">
+          <div className="mb-8 rounded-3xl bg-white p-5 shadow-[0_8px_30px_rgba(42,33,28,0.06)] ring-1 ring-[#E8DDD0] sm:p-6">
             <div className="mb-5 flex items-center justify-between gap-4">
               <div>
-                <h2 className="text-lg font-bold text-[#2A211C]">{editingId ? "تعديل السيارة" : "إضافة سيارة جديدة"}</h2>
-                <p className="mt-1 text-sm text-[#6E655D]">املأ المعلومات الأساسية ثم أضف صوراً واضحة.</p>
+                <h2 className="text-lg font-bold text-[#2A211C]">{editingId ? t.editCar : t.addNew}</h2>
+                <p className="mt-1 text-sm text-[#6E655D]">{t.formHint}</p>
               </div>
               <button
                 onClick={() => { setFormOpen(false); setEditingId(null); setForm(emptyForm); }}
                 className="rounded-full p-2 text-[#7A7068] hover:bg-[#FBF6F1] hover:text-[#2A211C]"
-                aria-label="إغلاق"
+                aria-label={t.close}
               >
                 <X className="h-5 w-5" />
               </button>
@@ -402,55 +411,55 @@ export default function AdminDashboard() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <label className="block">
-                  <span className="mb-2 block text-sm font-medium text-[#3F3833]">اسم السيارة (الماركة + الموديل) *</span>
+                  <span className="mb-2 block text-sm font-medium text-[#3F3833]">{t.name}</span>
                   <input
                     value={form.title}
                     onChange={(e) => setForm({ ...form, title: e.target.value })}
-                    className="w-full rounded-2xl border border-[#E6DACE] bg-[#FBF7F2] px-4 py-3 text-sm focus:border-[#B45309] focus:ring-2 focus:ring-[#B45309]/10"
-                    placeholder="مثال: داسيا دوستر"
+                    className="w-full rounded-2xl border border-[#E3DAD1] bg-[#FBF7F2] px-4 py-3 text-sm focus:border-[#9A3412] focus:ring-2 focus:ring-[#9A3412]/10"
+                    placeholder={t.namePlaceholder}
                     required
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-2 block text-sm font-medium text-[#3F3833]">سنة الصنع</span>
+                  <span className="mb-2 block text-sm font-medium text-[#3F3833]">{t.year}</span>
                   <input
                     type="number"
                     value={form.year}
                     onChange={(e) => setForm({ ...form, year: e.target.value })}
-                    className="w-full rounded-2xl border border-[#E6DACE] bg-[#FBF7F2] px-4 py-3 text-sm focus:border-[#B45309] focus:ring-2 focus:ring-[#B45309]/10"
+                    className="w-full rounded-2xl border border-[#E3DAD1] bg-[#FBF7F2] px-4 py-3 text-sm focus:border-[#9A3412] focus:ring-2 focus:ring-[#9A3412]/10"
                     placeholder="2024"
                     min="1990"
                     max="2099"
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-2 block text-sm font-medium text-[#3F3833]">السعر (درهم)</span>
+                  <span className="mb-2 block text-sm font-medium text-[#3F3833]">{t.price}</span>
                   <input
                     type="number"
                     value={form.price}
                     onChange={(e) => setForm({ ...form, price: e.target.value })}
-                    className="w-full rounded-2xl border border-[#E6DACE] bg-[#FBF7F2] px-4 py-3 text-sm focus:border-[#B45309] focus:ring-2 focus:ring-[#B45309]/10"
+                    className="w-full rounded-2xl border border-[#E3DAD1] bg-[#FBF7F2] px-4 py-3 text-sm focus:border-[#9A3412] focus:ring-2 focus:ring-[#9A3412]/10"
                     placeholder="185000"
                     min="0"
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-2 block text-sm font-medium text-[#3F3833]">المسافة المقطوعة (كم)</span>
+                  <span className="mb-2 block text-sm font-medium text-[#3F3833]">{t.mileage}</span>
                   <input
                     type="number"
                     value={form.mileage}
                     onChange={(e) => setForm({ ...form, mileage: e.target.value })}
-                    className="w-full rounded-2xl border border-[#E6DACE] bg-[#FBF7F2] px-4 py-3 text-sm focus:border-[#B45309] focus:ring-2 focus:ring-[#B45309]/10"
+                    className="w-full rounded-2xl border border-[#E3DAD1] bg-[#FBF7F2] px-4 py-3 text-sm focus:border-[#9A3412] focus:ring-2 focus:ring-[#9A3412]/10"
                     placeholder="50000"
                     min="0"
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-2 block text-sm font-medium text-[#3F3833]">نوع الوقود</span>
+                  <span className="mb-2 block text-sm font-medium text-[#3F3833]">{t.fuel}</span>
                   <select
                     value={form.fuel}
                     onChange={(e) => setForm({ ...form, fuel: e.target.value as FuelType })}
-                    className="w-full rounded-2xl border border-[#E6DACE] bg-[#FBF7F2] px-4 py-3 text-sm focus:border-[#B45309] focus:ring-2 focus:ring-[#B45309]/10"
+                    className="w-full rounded-2xl border border-[#E3DAD1] bg-[#FBF7F2] px-4 py-3 text-sm focus:border-[#9A3412] focus:ring-2 focus:ring-[#9A3412]/10"
                   >
                     {FUEL_OPTIONS.map((f) => (
                       <option key={f} value={f}>{f}</option>
@@ -458,59 +467,59 @@ export default function AdminDashboard() {
                   </select>
                 </label>
                 <label className="block">
-                  <span className="mb-2 block text-sm font-medium text-[#3F3833]">ناقل الحركة</span>
+                  <span className="mb-2 block text-sm font-medium text-[#3F3833]">{t.transmission}</span>
                   <select
                     value={form.transmission}
                     onChange={(e) => setForm({ ...form, transmission: e.target.value as TransmissionType })}
-                    className="w-full rounded-2xl border border-[#E6DACE] bg-[#FBF7F2] px-4 py-3 text-sm focus:border-[#B45309] focus:ring-2 focus:ring-[#B45309]/10"
+                    className="w-full rounded-2xl border border-[#E3DAD1] bg-[#FBF7F2] px-4 py-3 text-sm focus:border-[#9A3412] focus:ring-2 focus:ring-[#9A3412]/10"
                   >
-                    {TRANSMISSION_OPTIONS.map((t) => (
-                      <option key={t} value={t}>{t}</option>
+                    {TRANSMISSION_OPTIONS.map((tr) => (
+                      <option key={tr} value={tr}>{tr}</option>
                     ))}
                   </select>
                 </label>
               </div>
 
               <label className="block">
-                <span className="mb-2 block text-sm font-medium text-[#3F3833]">المدينة / الموقع</span>
+                <span className="mb-2 block text-sm font-medium text-[#3F3833]">{t.location}</span>
                 <input
                   value={form.location}
                   onChange={(e) => setForm({ ...form, location: e.target.value })}
-                  className="w-full rounded-2xl border border-[#E6DACE] bg-[#FBF7F2] px-4 py-3 text-sm focus:border-[#B45309] focus:ring-2 focus:ring-[#B45309]/10"
-                  placeholder="مراكش"
+                  className="w-full rounded-2xl border border-[#E3DAD1] bg-[#FBF7F2] px-4 py-3 text-sm focus:border-[#9A3412] focus:ring-2 focus:ring-[#9A3412]/10"
+                  placeholder={t.locationPlaceholder}
                 />
               </label>
 
               <label className="block">
-                <span className="mb-2 block text-sm font-medium text-[#3F3833]">ملاحظة / وصف قصير</span>
+                <span className="mb-2 block text-sm font-medium text-[#3F3833]">{t.note}</span>
                 <textarea
                   value={form.note}
                   onChange={(e) => setForm({ ...form, note: e.target.value })}
                   rows={3}
-                  className="w-full rounded-2xl border border-[#E6DACE] bg-[#FBF7F2] px-4 py-3 text-sm focus:border-[#B45309] focus:ring-2 focus:ring-[#B45309]/10"
-                  placeholder="اكتب نبذة مختصرة عن حالة السيارة أو أبرز مميزاتها..."
+                  className="w-full rounded-2xl border border-[#E3DAD1] bg-[#FBF7F2] px-4 py-3 text-sm focus:border-[#9A3412] focus:ring-2 focus:ring-[#9A3412]/10"
+                  placeholder={t.notePlaceholder}
                 />
               </label>
 
               <div>
-                <span className="mb-2 block text-sm font-medium text-[#3F3833]">صور السيارة</span>
+                <span className="mb-2 block text-sm font-medium text-[#3F3833]">{t.images}</span>
                 <div className="flex flex-wrap gap-3">
                   {form.images.map((img, idx) => (
-                    <div key={idx} className="relative h-24 w-32 overflow-hidden rounded-xl bg-[#F3EEE8] ring-1 ring-[#E6DACE]">
-                      <Image src={img} alt={`صورة ${idx + 1}`} fill className="object-cover" sizes="128px" />
+                    <div key={idx} className="relative h-24 w-32 overflow-hidden rounded-xl bg-[#F3EEE8] ring-1 ring-[#E3DAD1]">
+                      <Image src={img} alt={`${t.imageAlt} ${idx + 1}`} fill className="object-cover" sizes="128px" />
                       <button
                         type="button"
                         onClick={() => removeImage(idx)}
                         className="absolute left-1 top-1 rounded-full bg-black/60 p-1 text-white hover:bg-black/80"
-                        aria-label="حذف الصورة"
+                        aria-label={t.removeImage}
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   ))}
-                  <label className="flex h-24 w-32 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[#D8CCBF] bg-[#FBF7F2] text-[#6E655D] transition hover:border-[#B45309] hover:text-[#2A211C]">
+                  <label className="flex h-24 w-32 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[#D8CCBF] bg-[#FBF7F2] text-[#6E655D] transition hover:border-[#9A3412] hover:text-[#2A211C]">
                     {uploading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Upload className="h-5 w-5" />}
-                    <span className="text-[11px] font-medium">{uploading ? "جاري الرفع..." : "رفع صور"}</span>
+                    <span className="text-[11px] font-medium">{uploading ? t.uploading : t.uploadImages}</span>
                     <input
                       type="file"
                       accept="image/*"
@@ -521,7 +530,7 @@ export default function AdminDashboard() {
                     />
                   </label>
                 </div>
-                <p className="mt-2 text-xs text-[#8A7F75]">يمكنك اختيار عدة صور مرة واحدة.</p>
+                <p className="mt-2 text-xs text-[#8A7F75]">{t.uploadHint}</p>
               </div>
 
               <div className="flex items-center gap-3 pt-2">
@@ -532,7 +541,7 @@ export default function AdminDashboard() {
                     onChange={(e) => setForm({ ...form, status: e.target.checked ? "available" : "sold" })}
                     className="h-4 w-4 rounded border-[#D8CCBF] accent-[#9A3412]"
                   />
-                  <span>السيارة متاحة حالياً</span>
+                  <span>{t.availableNow}</span>
                 </label>
               </div>
 
@@ -542,7 +551,7 @@ export default function AdminDashboard() {
                   onClick={() => { setFormOpen(false); setEditingId(null); setForm(emptyForm); }}
                   className="rounded-2xl px-5 py-3 text-sm font-medium text-[#6E655D] hover:bg-[#FBF6F1]"
                 >
-                  إلغاء
+                  {t.cancel}
                 </button>
                 <button
                   type="submit"
@@ -550,7 +559,7 @@ export default function AdminDashboard() {
                   className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#9A3412] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#7C2D12] disabled:opacity-60"
                 >
                   {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-                  <span>{editingId ? "حفظ التعديلات" : "إضافة السيارة"}</span>
+                  <span>{editingId ? t.saveChanges : t.addCar}</span>
                 </button>
               </div>
             </form>
@@ -559,14 +568,14 @@ export default function AdminDashboard() {
 
         <section>
           <div className="mb-4 flex items-center justify-between gap-4">
-            <h2 className="text-lg font-bold text-[#2A211C]">السيارات الحالية</h2>
-            <span className="text-sm text-[#8A7F75]">{cars.length} سيارة</span>
+            <h2 className="text-lg font-bold text-[#2A211C]">{t.currentCars}</h2>
+            <span className="text-sm text-[#8A7F75]">{cars.length} {getDictionary(locale).filters.carsCount}</span>
           </div>
 
           {cars.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-[#DDD3C9] bg-white/70 px-6 py-14 text-center">
-              <p className="text-base font-semibold text-[#2A211C]">لا توجد سيارات بعد</p>
-              <p className="mt-2 text-sm text-[#6E655D]">ابدأ بإضافة أول سيارة إلى المعرض.</p>
+              <p className="text-base font-semibold text-[#2A211C]">{t.noCars}</p>
+              <p className="mt-2 text-sm text-[#6E655D]">{t.noCarsHint}</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -590,12 +599,12 @@ export default function AdminDashboard() {
                         <h3 className="truncate text-base font-bold text-[#2A211C]">{car.title}</h3>
                         <span className="text-xs text-[#8A7F75]">{car.year}</span>
                       </div>
-                      <p className="mt-1 text-sm font-semibold text-[#5F564F]">{formatNumber(car.price)} درهم</p>
+                      <p className="mt-1 text-sm font-semibold text-[#5F564F]">{formatNumber(car.price)} {getDictionary(locale).detail.currency}</p>
                       <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-[#7A7068]">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#FBF6F1] px-2 py-1 ring-1 ring-[#EFE4D8]"><MapPin className="h-3 w-3 text-[#B45309]" />{car.location || "مراكش"}</span>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#FBF6F1] px-2 py-1 ring-1 ring-[#EFE4D8]"><MapPin className="h-3 w-3 text-[#9A3412]" />{car.location || "مراكش"}</span>
                         <span className="rounded-full bg-[#FBF6F1] px-2 py-1 ring-1 ring-[#EFE4D8]">{car.fuel}</span>
                         <span className="rounded-full bg-[#FBF6F1] px-2 py-1 ring-1 ring-[#EFE4D8]">{car.transmission}</span>
-                        <span className="rounded-full bg-[#FBF6F1] px-2 py-1 ring-1 ring-[#EFE4D8]">{formatNumber(car.mileage)} كم</span>
+                        <span className="rounded-full bg-[#FBF6F1] px-2 py-1 ring-1 ring-[#EFE4D8]">{formatNumber(car.mileage)} km</span>
                       </div>
                     </div>
                   </div>
@@ -608,31 +617,31 @@ export default function AdminDashboard() {
                           ? "bg-[#EEF8F2] text-[#1F7A57] ring-1 ring-[#D3E8DB] hover:bg-[#E4F3EA]"
                           : "bg-[#F7F2ED] text-[#7A7068] ring-1 ring-[#E7DDD2] hover:bg-[#F1EAE3]"
                       }`}
-                      title="تغيير الحالة"
+                      title={t.statusToggle}
                     >
                       {car.status === "available" ? <CheckCircle2 className="h-4 w-4" /> : <CircleSlash className="h-4 w-4" />}
-                      <span>{car.status === "available" ? "متاحة" : "تم البيع"}</span>
+                      <span>{car.status === "available" ? t.available : t.sold}</span>
                     </button>
                     <Link
                       href={`/car/${car.id}`}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-[#E6DACE] bg-white px-3 py-2 text-xs font-medium text-[#6E655D] hover:text-[#2A211C]"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#E3DAD1] bg-white px-3 py-2 text-xs font-medium text-[#6E655D] hover:text-[#2A211C]"
                     >
                       <Eye className="h-3.5 w-3.5" />
-                      <span>عرض</span>
+                      <span>{t.view}</span>
                     </Link>
                     <button
                       onClick={() => openEdit(car)}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-[#E6DACE] bg-white px-3 py-2 text-xs font-medium text-[#6E655D] hover:text-[#2A211C]"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#E3DAD1] bg-white px-3 py-2 text-xs font-medium text-[#6E655D] hover:text-[#2A211C]"
                     >
                       <Pencil className="h-3.5 w-3.5" />
-                      <span>تعديل</span>
+                      <span>{t.edit}</span>
                     </button>
                     <button
                       onClick={() => deleteCar(car)}
                       className="inline-flex items-center gap-1.5 rounded-full border border-red-100 bg-red-50 px-3 py-2 text-xs font-medium text-red-700 hover:bg-red-100"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
-                      <span>حذف</span>
+                      <span>{t.delete}</span>
                     </button>
                   </div>
                 </div>

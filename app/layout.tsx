@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Cairo } from "next/font/google";
+import { cookies } from "next/headers";
 import "./globals.css";
+import LocaleSync from "@/components/LocaleSync";
+import { getDir, normalizeLocale, LOCALE_COOKIE } from "@/lib/i18n";
 
 const cairo = Cairo({
   subsets: ["arabic", "latin"],
@@ -18,9 +21,14 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const cookieLocale = cookies().get(LOCALE_COOKIE)?.value;
+  const locale = normalizeLocale(cookieLocale);
+  const dir = getDir(locale);
+
   return (
-    <html lang="ar" dir="rtl">
+    <html lang={locale} dir={dir}>
       <body className={`${cairo.variable} font-sans antialiased`}>
+        <LocaleSync serverLocale={locale} />
         {children}
       </body>
     </html>

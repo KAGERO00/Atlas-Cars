@@ -5,8 +5,25 @@ import Link from "next/link";
 import { Car } from "@/lib/types";
 import { formatMileage, formatPrice } from "@/lib/format";
 import { Fuel, Gauge, GitBranch, MapPin, Calendar } from "lucide-react";
+import { getDictionary, type Locale } from "@/lib/i18n";
 
-export default function CarCard({ car }: { car: Car }) {
+const fuelLabels: Record<string, Record<Locale, string>> = {
+  "بنزين": { ar: "بنزين", fr: "Essence", en: "Petrol" },
+  "ديزل": { ar: "ديزل", fr: "Diesel", en: "Diesel" },
+  "هايبرد": { ar: "هايبرد", fr: "Hybride", en: "Hybrid" },
+};
+
+const transmissionLabels: Record<string, Record<Locale, string>> = {
+  "أوتوماتيك": { ar: "أوتوماتيك", fr: "Automatique", en: "Automatic" },
+  "يدوي": { ar: "يدوي", fr: "Manuelle", en: "Manual" },
+};
+
+function label(map: Record<string, Record<Locale, string>>, value: string, locale: Locale) {
+  return map[value]?.[locale] || value;
+}
+
+export default function CarCard({ car, locale }: { car: Car; locale: Locale }) {
+  const t = getDictionary(locale);
   const isAvailable = car.status === "available";
   const image = car.images[0] || "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1200&q=80";
 
@@ -33,7 +50,7 @@ export default function CarCard({ car }: { car: Car }) {
             }`}
           >
             <span className={`h-1.5 w-1.5 rounded-full ${isAvailable ? "bg-[#2E9B6D]" : "bg-[#B8AEA5]"}`} />
-            {isAvailable ? "متاحة" : "تم البيع"}
+            {isAvailable ? t.card.available : t.card.sold}
           </span>
         </div>
         <div className="absolute bottom-3 right-3">
@@ -46,31 +63,31 @@ export default function CarCard({ car }: { car: Car }) {
 
       <div className="p-4 sm:p-5">
         <div className="mb-3">
-          <p className="mb-1 text-[11px] font-medium tracking-wide text-[#B45309]">Atlas Cars Collection</p>
+          <p className="mb-1 text-[11px] font-medium tracking-wide text-[#B45309]">{t.card.collection}</p>
           <h3 className="text-lg font-bold tracking-tight text-[#1F1814]">{car.title}</h3>
         </div>
 
         <div className="mb-4 flex items-end gap-1.5">
           <span className="text-2xl font-extrabold tracking-tight text-[#1F1814]">{formatPrice(car.price)}</span>
-          <span className="mb-1 text-sm font-semibold text-[#9A3412]">درهم</span>
+          <span className="mb-1 text-sm font-semibold text-[#9A3412]">{t.card.currency}</span>
         </div>
 
         <div className="flex flex-wrap gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FBF6F1] px-3 py-1.5 text-[11px] font-medium text-[#5F564F] ring-1 ring-[#EFE4D8]">
             <Calendar className="h-3.5 w-3.5 text-[#B45309]" />
-            موديل {car.year}
+            {t.card.model} {car.year}
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FBF6F1] px-3 py-1.5 text-[11px] font-medium text-[#5F564F] ring-1 ring-[#EFE4D8]">
             <Fuel className="h-3.5 w-3.5 text-[#B45309]" />
-            {car.fuel}
+            {label(fuelLabels, car.fuel, locale)}
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FBF6F1] px-3 py-1.5 text-[11px] font-medium text-[#5F564F] ring-1 ring-[#EFE4D8]">
             <GitBranch className="h-3.5 w-3.5 text-[#B45309]" />
-            {car.transmission}
+            {label(transmissionLabels, car.transmission, locale)}
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FBF6F1] px-3 py-1.5 text-[11px] font-medium text-[#5F564F] ring-1 ring-[#EFE4D8]">
             <Gauge className="h-3.5 w-3.5 text-[#B45309]" />
-            {formatMileage(car.mileage)} كم
+            {formatMileage(car.mileage)} {t.card.km}
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FBF6F1] px-3 py-1.5 text-[11px] font-medium text-[#5F564F] ring-1 ring-[#EFE4D8]">
             <MapPin className="h-3.5 w-3.5 text-[#B45309]" />

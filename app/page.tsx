@@ -1,42 +1,52 @@
 import Image from "next/image";
+import { cookies } from "next/headers";
 import { getCars } from "@/lib/cars";
 import { showroomName } from "@/lib/format";
 import Showroom from "@/components/Showroom";
 import SecretAdminTrigger from "@/components/SecretAdminTrigger";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { MessageCircle, MapPin, BadgeCheck, Sparkles } from "lucide-react";
+import { getDictionary, getDir, LOCALE_COOKIE, normalizeLocale } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export default async function HomePage() {
+  const locale = normalizeLocale(cookies().get(LOCALE_COOKIE)?.value);
+  const t = getDictionary(locale);
+  const dir = getDir(locale);
+
   const cars = await getCars();
   const name = showroomName();
   const adminSlug = (process.env.ADMIN_SLUG || "showroom-console").trim();
   const waNumber = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "212600000000").replace(/[^0-9]/g, "");
-  const waLink = `https://wa.me/${waNumber}?text=${encodeURIComponent("السلام عليكم، أود الاستفسار عن السيارات المتوفرة لديكم في أطلس كارز.")}`;
+  const waLink = `https://wa.me/${waNumber}?text=${encodeURIComponent(t.home.whatsappPrefill)}`;
 
   return (
-    <main className="min-h-screen pattern-morocco text-[#2A211C]">
+    <main className="min-h-screen pattern-morocco text-[#2A211C]" dir={dir}>
       <div className="mx-auto max-w-7xl px-4 pb-16 pt-5 sm:px-6 lg:px-8">
         {/* Top bar */}
-        <header className="mb-6 flex items-center justify-between gap-4">
+        <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <SecretAdminTrigger
             name="أطلس كارز"
-            tagline="Atlas Cars • مراكش"
+            tagline={t.brandSub}
             adminPath={`/${adminSlug}`}
           />
 
-          <a
-            href={waLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2.5 text-sm font-medium text-[#1F7A57] ring-1 ring-[#DCEADF] shadow-sm backdrop-blur transition hover:bg-white"
-            aria-label="تواصل عبر واتساب"
-            title="تواصل عبر واتساب"
-          >
-            <MessageCircle className="h-4 w-4" />
-            <span>واتساب</span>
-          </a>
+          <div className="flex items-center gap-3 self-start sm:self-auto">
+            <LanguageSwitcher locale={locale} />
+            <a
+              href={waLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2.5 text-sm font-medium text-[#1F7A57] ring-1 ring-[#DCEADF] shadow-sm backdrop-blur transition hover:bg-white"
+              aria-label={t.home.whatsappAria}
+              title={t.home.whatsappAria}
+            >
+              <MessageCircle className="h-4 w-4" />
+              <span>{t.home.whatsapp}</span>
+            </a>
+          </div>
         </header>
 
         {/* Hero banner */}
@@ -59,23 +69,23 @@ export default async function HomePage() {
             <div className="max-w-2xl">
               <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-[#FFF8F1]/14 px-3.5 py-2 text-xs font-medium text-[#FBEBDD] ring-1 ring-white/20 backdrop-blur-sm">
                 <MapPin className="h-3.5 w-3.5 text-[#F3C98A]" />
-                <span>مراكش، المغرب</span>
+                <span>{t.home.badgeLocation}</span>
                 <span className="text-white/40">•</span>
                 <BadgeCheck className="h-3.5 w-3.5 text-[#F3C98A]" />
-                <span>جودة وفحص مضمون</span>
+                <span>{t.home.badgeTrust}</span>
               </div>
 
               <p className="mb-3 inline-flex items-center gap-2 text-sm font-medium text-[#F2D3B4]">
                 <Sparkles className="h-4 w-4 text-[#F3C98A]" />
-                <span>اختيار موثوق، تجربة شراء أوضح</span>
+                <span>{t.home.subtitle}</span>
               </p>
 
               <h1 className="max-w-3xl text-3xl font-extrabold leading-tight tracking-tight text-[#FFF9F4] sm:text-4xl lg:text-5xl">
-                أطلس كارز — سيارات مستعملة منتقاة بعناية في مراكش
+                {t.home.title}
               </h1>
 
               <p className="mt-5 max-w-xl text-sm leading-7 text-[#F6E7D8]/90 sm:text-base">
-                نعرض لك سيارات بحالة موثوقة وأسعار واضحة، مع متابعة شخصية وتواصل مباشر عبر واتساب لتختار سيارتك القادمة بثقة.
+                {t.home.description}
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -83,7 +93,7 @@ export default async function HomePage() {
                   href="#cars"
                   className="inline-flex items-center justify-center rounded-full bg-[#B45309] px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-[#B45309]/20 transition hover:bg-[#9A3412]"
                 >
-                  تصفح السيارات
+                  {t.home.browseCars}
                 </a>
                 <a
                   href={waLink}
@@ -92,7 +102,7 @@ export default async function HomePage() {
                   className="inline-flex items-center gap-2 rounded-full bg-white/10 px-5 py-3 text-sm font-medium text-white ring-1 ring-white/25 backdrop-blur-sm transition hover:bg-white/16"
                 >
                   <MessageCircle className="h-4 w-4" />
-                  <span>تواصل معنا</span>
+                  <span>{t.home.contactUs}</span>
                 </a>
               </div>
             </div>
@@ -100,16 +110,16 @@ export default async function HomePage() {
         </section>
 
         <div id="cars" className="scroll-mt-6">
-          <Showroom initialCars={cars} />
+          <Showroom initialCars={cars} locale={locale} />
         </div>
       </div>
 
       <footer className="border-t border-[#E8DDD0] bg-[#FBF7F2]/80">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-6 text-sm text-[#746A62] sm:flex-row sm:px-6 lg:px-8">
-          <p>© {new Date().getFullYear()} {name}. جميع الحقوق محفوظة.</p>
+          <p>© {new Date().getFullYear()} {name}. {t.home.footerRights}</p>
           <a href={waLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-[#9A3412] hover:underline">
             <MessageCircle className="h-4 w-4" />
-            تواصل معنا عبر واتساب
+            {t.home.footerContact}
           </a>
         </div>
       </footer>
