@@ -116,7 +116,16 @@ export default async function HomePage() {
 
       <footer className="border-t border-[#E8DDD0] bg-[#FBF7F2]/80">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-6 text-sm text-[#746A62] sm:flex-row sm:px-6 lg:px-8">
-          <p>© {new Date().getFullYear()} {name}. {t.home.footerRights}</p>
+          <div className="flex items-center gap-3">
+            <Image
+              src="/logo.png"
+              alt={t.brand}
+              width={40}
+              height={40}
+              className="h-10 w-10 rounded-xl object-contain ring-1 ring-[#E8DDD0]"
+            />
+            <p>© {new Date().getFullYear()} {name}. {t.home.footerRights}</p>
+          </div>
           <a href={waLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-[#9A3412] hover:underline">
             <MessageCircle className="h-4 w-4" />
             {t.home.footerContact}

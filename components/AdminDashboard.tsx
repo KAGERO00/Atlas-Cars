@@ -12,7 +12,6 @@ import {
   Upload,
   X,
   Loader2,
-  CarFront,
   CheckCircle2,
   CircleSlash,
   Eye,
@@ -287,8 +286,15 @@ export default function AdminDashboard({ locale }: { locale: Locale }) {
           </div>
 
           <div className="rounded-3xl bg-white p-6 shadow-[0_8px_30px_rgba(42,33,28,0.06)] ring-1 ring-[#E8DDD0] sm:p-8">
-            <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#2A211C] text-white ring-1 ring-[#3B312B]">
-              <CarFront className="h-7 w-7" />
+            <div className="mb-6 flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl bg-[#FBF7F2] ring-1 ring-[#E8DDD0]">
+              <Image
+                src="/logo.png"
+                alt=""
+                width={56}
+                height={56}
+                priority
+                className="h-full w-full object-contain"
+              />
             </div>
             <h1 className="text-2xl font-extrabold tracking-tight text-[#2A211C]">{t.loginTitle}</h1>
             <p className="mt-2 text-sm leading-7 text-[#6E655D]">{t.loginText}</p>
@@ -338,7 +344,16 @@ export default function AdminDashboard({ locale }: { locale: Locale }) {
               <ArrowRight className="h-4 w-4" />
               <span>{t.backToShowroom}</span>
             </Link>
-            <h1 className="text-2xl font-extrabold tracking-tight text-[#2A211C] sm:text-3xl">{t.title}</h1>
+            <div className="flex items-center gap-3">
+              <Image
+                src="/logo.png"
+                alt=""
+                width={40}
+                height={40}
+                className="h-10 w-10 rounded-xl object-contain ring-1 ring-[#E8DDD0]"
+              />
+              <h1 className="text-2xl font-extrabold tracking-tight text-[#2A211C] sm:text-3xl">{t.title}</h1>
+            </div>
             <p className="mt-1 text-sm text-[#6E655D]">{t.subtitle}</p>
           </div>
           <div className="flex items-center gap-3 self-start sm:self-auto">

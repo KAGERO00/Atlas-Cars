@@ -14,6 +14,11 @@ const cairo = Cairo({
 export const metadata: Metadata = {
   title: "أطلس كارز | Atlas Cars - سيارات مختارة في مراكش",
   description: "أطلس كارز في مراكش: سيارات مستعملة مختارة بعناية، أسعار واضحة، وتواصل مباشر عبر واتساب.",
+  icons: {
+    icon: "/logo.png",
+    shortcut: "/logo.png",
+    apple: "/logo.png",
+  },
 };
 
 export default function RootLayout({
