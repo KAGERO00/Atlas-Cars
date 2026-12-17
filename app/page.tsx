@@ -5,7 +5,7 @@ import { showroomName } from "@/lib/format";
 import Showroom from "@/components/Showroom";
 import SecretAdminTrigger from "@/components/SecretAdminTrigger";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
-import { MessageCircle, MapPin, BadgeCheck, Sparkles } from "lucide-react";
+import { MessageCircle, Instagram, MapPin, BadgeCheck, Sparkles } from "lucide-react";
 import { getDictionary, getDir, LOCALE_COOKIE, normalizeLocale } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
@@ -22,6 +22,13 @@ export default async function HomePage() {
   const waNumber = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "212600000000").replace(/[^0-9]/g, "");
   const waLink = `https://wa.me/${waNumber}?text=${encodeURIComponent(t.home.whatsappPrefill)}`;
 
+  const rawInstagram = (process.env.NEXT_PUBLIC_INSTAGRAM_URL || "").trim();
+  const instagramUrl = rawInstagram
+    ? /^https?:\/\//i.test(rawInstagram)
+      ? rawInstagram
+      : `https://${rawInstagram}`
+    : "";
+
   return (
     <main className="min-h-screen pattern-morocco text-[#2A211C]" dir={dir}>
       <div className="mx-auto max-w-7xl px-4 pb-16 pt-5 sm:px-6 lg:px-8">
@@ -35,6 +42,19 @@ export default async function HomePage() {
 
           <div className="flex items-center gap-3 self-start sm:self-auto">
             <LanguageSwitcher locale={locale} />
+            {instagramUrl && (
+              <a
+                href={instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2.5 text-sm font-medium text-[#9A3412] ring-1 ring-[#E8DDD0] shadow-sm backdrop-blur transition hover:bg-white"
+                aria-label={t.home.instagramAria}
+                title={t.home.instagramAria}
+              >
+                <Instagram className="h-4 w-4" />
+                <span>{t.home.instagram}</span>
+              </a>
+            )}
             <a
               href={waLink}
               target="_blank"
@@ -126,10 +146,25 @@ export default async function HomePage() {
             />
             <p>© {new Date().getFullYear()} {name}. {t.home.footerRights}</p>
           </div>
-          <a href={waLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-[#9A3412] hover:underline">
-            <MessageCircle className="h-4 w-4" />
-            {t.home.footerContact}
-          </a>
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:justify-end">
+            <a href={waLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-[#9A3412] hover:underline">
+              <MessageCircle className="h-4 w-4" />
+              {t.home.footerContact}
+            </a>
+            {instagramUrl && (
+              <a
+                href={instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 text-[#9A3412] hover:underline"
+                aria-label={t.home.instagramAria}
+                title={t.home.instagramAria}
+              >
+                <Instagram className="h-4 w-4" />
+                {t.home.instagram}
+              </a>
+            )}
+          </div>
         </div>
       </footer>
     </main>

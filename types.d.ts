@@ -7,6 +7,7 @@ declare module "lucide-react" {
   }
   export type LucideIcon = React.ForwardRefExoticComponent<LucideProps & React.RefAttributes<SVGSVGElement>>;
   export const MessageCircle: LucideIcon;
+  export const Instagram: LucideIcon;
   export const Shield: LucideIcon;
   export const SlidersHorizontal: LucideIcon;
   export const Fuel: LucideIcon;

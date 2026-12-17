@@ -25,6 +25,8 @@ export const dictionaries = {
     home: {
       whatsappAria: "تواصل عبر واتساب",
       whatsapp: "واتساب",
+      instagramAria: "تابع أطلس كارز على إنستغرام",
+      instagram: "إنستغرام",
       badgeLocation: "مراكش، المغرب",
       badgeTrust: "جودة وفحص مضمون",
       subtitle: "اختيار موثوق، تجربة شراء أوضح",
@@ -152,6 +154,8 @@ export const dictionaries = {
     home: {
       whatsappAria: "Contacter sur WhatsApp",
       whatsapp: "WhatsApp",
+      instagramAria: "Suivre Atlas Cars sur Instagram",
+      instagram: "Instagram",
       badgeLocation: "Marrakech, Maroc",
       badgeTrust: "Qualité et contrôle garantis",
       subtitle: "Un choix fiable, un achat plus clair",
@@ -279,6 +283,8 @@ export const dictionaries = {
     home: {
       whatsappAria: "Contact on WhatsApp",
       whatsapp: "WhatsApp",
+      instagramAria: "Follow Atlas Cars on Instagram",
+      instagram: "Instagram",
       badgeLocation: "Marrakesh, Morocco",
       badgeTrust: "Quality & inspected",
       subtitle: "A trusted choice, a clearer buying experience",
